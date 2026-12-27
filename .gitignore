@@ -1,0 +1,9 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+data/warehouse/*.duckdb*
+data/cache/*.sqlite*
+mlartifacts/
+.pytest_cache/
+.ruff_cache/
