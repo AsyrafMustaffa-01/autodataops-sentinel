@@ -16,8 +16,23 @@
 ## Quickstart (Milestone 1 Foundation)
 
 ```powershell
+
+## Milestone 2: Warehouse, SLA Model & Drift Checks
+
+The second milestone seeds deterministic Olist-shaped data into DuckDB, runs the
+`raw -> stg -> mart` SQL pipeline, validates mart features, trains a LightGBM
+SLA model with MLflow metrics and SHAP feature importance, and checks for
+contract failures and distribution drift.
+
+```powershell
+uv run pytest tests/test_m2_warehouse_ml.py -v
+```
+
+The test uses temporary DuckDB and SQLite MLflow stores, so it does not require
+the Docker services or external data.powershell
 Copy-Item .env.example .env
-# Add free-tier GEMINI_API_KEY and/or GROQ_API_KEY to .env
+# Set POSTGRES_PASSWORD to a local password and add free-tier GEMINI_API_KEY
+# and/or GROQ_API_KEY to .env
 
 docker compose up -d --build
 uv sync

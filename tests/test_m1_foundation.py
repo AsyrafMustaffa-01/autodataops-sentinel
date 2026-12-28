@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 import litellm
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from sentinel.config import Settings
 from sentinel.llm.router import LLMRouter
@@ -21,6 +21,16 @@ def _fake_resp(txt: str) -> SimpleNamespace:
         choices=[SimpleNamespace(message=SimpleNamespace(content=txt))],
         usage=SimpleNamespace(prompt_tokens=20, completion_tokens=10),
     )
+
+
+def test_postgres_password_is_required_without_env_file(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("POSTGRES_PASSWORD", raising=False)
+    with pytest.raises(ValidationError, match="postgres_password"):
+        Settings(_env_file=None)
+    with pytest.raises(ValidationError, match="postgres_password"):
+        Settings(_env_file=None, postgres_password="")
 
 
 def test_duckdb_sandbox_cleanup_and_sqli_guard(tmp_path: Path) -> None:
@@ -48,6 +58,7 @@ def test_router_429_failover_and_cache(tmp_path: Path) -> None:
     settings = Settings(
         gemini_api_key="fake_gem",
         groq_api_key="fake_groq",
+        postgres_password="test-only",
         sqlite_cache_path=tmp_path / "c.sqlite",
         duckdb_path=tmp_path / "w.duckdb",
         mlflow_tracking_uri=f"sqlite:///{(tmp_path / 'mlf.db').as_posix()}",

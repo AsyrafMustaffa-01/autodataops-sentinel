@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
 
     postgres_user: str = "sentinel"
-    postgres_password: str = "sentinel_local_pw"
+    postgres_password: str = Field(min_length=1)
     postgres_db: str = "sentinel"
     postgres_host: str = "localhost"
     postgres_port: int = 5433
