@@ -15,7 +15,7 @@ def get_pool() -> ConnectionPool:
     if _pool is None:
         settings = get_settings()
         _pool = ConnectionPool(
-            conninfo=settings.postgres_dsn,
+            conninfo=f"{settings.postgres_dsn}?connect_timeout=2",
             min_size=1,
             max_size=5,
             configure=_configure_connection,
