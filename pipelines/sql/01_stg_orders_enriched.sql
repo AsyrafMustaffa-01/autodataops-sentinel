@@ -12,7 +12,7 @@ WITH item_totals AS (
 payment_totals AS (
     SELECT
         order_id,
-        SUM(payment_value) AS payment_total,
+        SUM(payment_value) AS payment_total,  -- removed erroneous /100.0 scaling
         MAX(payment_installments) AS max_installments
     FROM raw.payments
     GROUP BY order_id

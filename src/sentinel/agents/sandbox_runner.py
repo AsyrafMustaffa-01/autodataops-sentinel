@@ -21,6 +21,28 @@ class SandboxVerificationResult:
     error_message: str = ""
 
 
+def governance_critic_issues(
+    sandbox_result: SandboxVerificationResult,
+) -> list[str]:
+    issues: list[str] = []
+    if not sandbox_result.syntax_valid:
+        issues.append(
+            f"SQL_SYNTAX_ERROR: {sandbox_result.error_message}"
+        )
+    if sandbox_result.row_loss_pct > 1.0:
+        issues.append(
+            "SILENT_ROW_LOSS_VIOLATION: Patch dropped "
+            f"{sandbox_result.row_loss_pct}% of distinct orders "
+            "(>1% limit)."
+        )
+    if sandbox_result.contract_violations:
+        issues.append(
+            "CONTRACT_VIOLATIONS_REMAIN: "
+            f"{sandbox_result.contract_violations}"
+        )
+    return issues
+
+
 def test_sql_patch_in_sandbox(
     wh: DuckDBWarehouse,
     sql_dir: Path,

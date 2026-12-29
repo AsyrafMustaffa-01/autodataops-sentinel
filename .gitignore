@@ -7,3 +7,4 @@ data/cache/*.sqlite*
 mlartifacts/
 .pytest_cache/
 .ruff_cache/
+mlruns/

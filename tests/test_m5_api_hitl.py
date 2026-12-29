@@ -1,7 +1,9 @@
 import shutil
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import pytest
 from fastapi.testclient import TestClient
 
 from sentinel.agents.graph import build_sentinel_graph
@@ -16,6 +18,7 @@ from sentinel.warehouse.pipeline_runner import run_sql_dag, seed_olist_raw_table
 
 def test_fastapi_hitl_pause_and_approve_writes_sql_patch(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     sql_dir = tmp_path / "sql"
     shutil.copytree("pipelines/sql", sql_dir)
@@ -71,6 +74,18 @@ def test_fastapi_hitl_pause_and_approve_writes_sql_patch(
     graph = build_sentinel_graph(
         SentinelNodes(warehouse, mock_router, settings)
     )
+    audit_cursor = MagicMock()
+    audit_connection = MagicMock()
+    audit_connection.cursor.return_value.__enter__.return_value = audit_cursor
+
+    @contextmanager
+    def fake_audit_connection():
+        yield audit_connection
+
+    monkeypatch.setattr(
+        "sentinel.agents.nodes.get_pg_conn",
+        fake_audit_connection,
+    )
     test_app = create_app(custom_graph=graph, settings=settings)
 
     with TestClient(test_app) as client:
@@ -122,6 +137,13 @@ def test_fastapi_hitl_pause_and_approve_writes_sql_patch(
         assert rejected.json()["applied_status"] == (
             "SQL_PATCH_WRITTEN:01_stg_orders_enriched.sql"
         )
+        audit_args = audit_cursor.execute.call_args.args
+        assert "INSERT INTO audit.incident_resolutions" in audit_args[0]
+        audit_params = audit_args[1]
+        assert audit_params[0] == "inc_api_01"
+        assert audit_params[4] == "APPROVED"
+        assert audit_params[5] >= 0
+        assert audit_params[6] >= 0
 
         approved_again = client.post(
             "/api/v1/incidents/inc_api_01/decision",

@@ -1,7 +1,12 @@
 import json
 from dataclasses import asdict
+from typing import cast
 
-from sentinel.agents.sandbox_runner import test_sql_patch_in_sandbox
+from sentinel.agents.sandbox_runner import (
+    SandboxVerificationResult,
+    governance_critic_issues,
+    test_sql_patch_in_sandbox,
+)
 from sentinel.agents.state import (
     ForensicsOutput,
     IncidentGraphState,
@@ -9,6 +14,7 @@ from sentinel.agents.state import (
 )
 from sentinel.agents.verifier import compile_verified_dossier
 from sentinel.config import Settings
+from sentinel.db.postgres import get_pg_conn
 from sentinel.lineage.ast_lineage import (
     parse_sql_dag_lineage,
     trace_upstream_chain,
@@ -30,6 +36,62 @@ class SentinelNodes:
         self.wh = wh
         self.router = router
         self.settings = settings
+
+    def _persist_resolution(
+        self,
+        state: IncidentGraphState,
+        incident_id: str,
+        human_decision: str,
+    ) -> None:
+        diagnosis = state.get("diagnosis", {})
+        remediation_type = state.get("remediation_type")
+        remediation_payload: dict[str, object]
+        if remediation_type == "SQL_PATCH":
+            remediation_payload = state.get("sql_patch_result", {})
+        else:
+            remediation_payload = state.get("challenger_result", {})
+
+        row = (
+            incident_id,
+            diagnosis.get("root_cause_class", "UNKNOWN"),
+            diagnosis,
+            remediation_payload,
+            human_decision,
+            int(state.get("total_tokens", 0)),
+            int(state.get("latency_ms", 0)),
+        )
+        try:
+            with get_pg_conn() as conn, conn.cursor() as cursor:
+                cursor.execute(
+                    """
+                    INSERT INTO audit.incident_resolutions
+                        (incident_id, root_cause_class, diagnosis_summary,
+                         remediation_payload, human_decision, total_tokens,
+                         latency_ms)
+                    VALUES (%s, %s, %s::jsonb, %s::jsonb, %s, %s, %s)
+                    ON CONFLICT (incident_id) DO UPDATE SET
+                        root_cause_class = EXCLUDED.root_cause_class,
+                        diagnosis_summary = EXCLUDED.diagnosis_summary,
+                        remediation_payload = EXCLUDED.remediation_payload,
+                        human_decision = EXCLUDED.human_decision,
+                        total_tokens = EXCLUDED.total_tokens,
+                        latency_ms = EXCLUDED.latency_ms,
+                        created_at = NOW();
+                    """,
+                    (
+                        row[0],
+                        row[1],
+                        json.dumps(row[2]),
+                        json.dumps(row[3]),
+                        row[4],
+                        row[5],
+                        row[6],
+                    ),
+                )
+                conn.commit()
+        except Exception:  # noqa: BLE001
+            # Unit tests and offline/dev runs do not require PostgreSQL.
+            return
 
     def triage_lineage_node(self, state: IncidentGraphState) -> dict:
         dag = parse_sql_dag_lineage(self.settings.sql_dir)
@@ -92,6 +154,10 @@ class SentinelNodes:
                 + metadata.prompt_tokens
                 + metadata.completion_tokens
             ),
+            "latency_ms": (
+                state.get("latency_ms", 0)
+                + metadata.latency_ms
+            ),
         }
 
     def sql_patch_sandbox_node(self, state: IncidentGraphState) -> dict:
@@ -144,6 +210,10 @@ class SentinelNodes:
                 + metadata.prompt_tokens
                 + metadata.completion_tokens
             ),
+            "latency_ms": (
+                state.get("latency_ms", 0)
+                + metadata.latency_ms
+            ),
         }
 
     def ml_challenger_node(self, state: IncidentGraphState) -> dict:
@@ -168,27 +238,31 @@ class SentinelNodes:
             register_as_champion=False,
             tracking_uri=self.settings.mlflow_tracking_uri,
         )
-        return {"challenger_result": asdict(summary)}
+        return {
+            "challenger_result": asdict(summary),
+            "latency_ms": state.get("latency_ms", 0),
+        }
 
     def governance_critic_node(self, state: IncidentGraphState) -> dict:
         issues: list[str] = []
         if state["remediation_type"] == "SQL_PATCH":
             sandbox = state.get("sql_patch_result", {})
-            if not sandbox.get("syntax_valid"):
-                issues.append(
-                    f"SQL_SYNTAX_ERROR: {sandbox.get('error_message', '')}"
-                )
-            if sandbox.get("row_loss_pct", 100.0) > 1.0:
-                issues.append(
-                    "SILENT_ROW_LOSS_VIOLATION: Patch dropped "
-                    f"{sandbox.get('row_loss_pct')}% of distinct orders "
-                    "(>1% limit)."
-                )
-            if sandbox.get("contract_violations"):
-                issues.append(
-                    "CONTRACT_VIOLATIONS_REMAIN: "
-                    f"{sandbox.get('contract_violations')}"
-                )
+            sandbox_result = SandboxVerificationResult(
+                syntax_valid=bool(sandbox.get("syntax_valid")),
+                source_distinct_orders=int(
+                    sandbox.get("source_distinct_orders", 0)
+                ),
+                patched_distinct_orders=int(
+                    sandbox.get("patched_distinct_orders", 0)
+                ),
+                row_loss_pct=float(sandbox.get("row_loss_pct", 100.0)),
+                contract_violations=list(
+                    sandbox.get("contract_violations", [])
+                ),
+                unified_diff=str(sandbox.get("unified_diff", "")),
+                error_message=str(sandbox.get("error_message", "")),
+            )
+            issues.extend(governance_critic_issues(sandbox_result))
         else:
             challenger = state.get("challenger_result", {})
             if challenger.get("roc_auc", 0.0) < 0.60:
@@ -206,14 +280,17 @@ class SentinelNodes:
         revision_count = state.get("revision_count", 0)
         if not critic_passed:
             revision_count += 1
-        updated_state = {
-            **state,
-            "critic_passed": critic_passed,
-            "critic_issues": issues,
-            "revision_count": revision_count,
-            "human_decision": "PENDING",
-            "applied_status": "AWAITING_HUMAN_APPROVAL",
-        }
+        updated_state = cast(
+            IncidentGraphState,
+            {
+                **state,
+                "critic_passed": critic_passed,
+                "critic_issues": issues,
+                "revision_count": revision_count,
+                "human_decision": "PENDING",
+                "applied_status": "AWAITING_HUMAN_APPROVAL",
+            },
+        )
         return {
             "critic_passed": critic_passed,
             "critic_issues": issues,
@@ -238,7 +315,15 @@ class SentinelNodes:
                 f"{state['challenger_result']['run_id']}"
             )
 
-        updated_state = {**state, "applied_status": applied_status}
+        updated_state = cast(
+            IncidentGraphState,
+            {**state, "applied_status": applied_status},
+        )
+        self._persist_resolution(
+            updated_state,
+            str(state.get("incident_id", "unknown")),
+            str(state.get("human_decision", "REJECTED")),
+        )
         return {
             "applied_status": applied_status,
             "executive_dossier": compile_verified_dossier(updated_state),

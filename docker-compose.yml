@@ -36,11 +36,89 @@ services:
       mlflow server
       --host 0.0.0.0
       --port 5000
+      --workers 1
+      --allowed-hosts "localhost:5000,127.0.0.1:5000,mlflow:5000"
       --backend-store-uri postgresql+psycopg2://${POSTGRES_USER:-sentinel}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file}@postgres:5432/mlflow_db
       --default-artifact-root mlflow-artifacts:/
       --artifacts-destination /mlartifacts
       --serve-artifacts
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    container_name: sentinel-api
+    restart: unless-stopped
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sentinel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file}
+      POSTGRES_DB: ${POSTGRES_DB:-sentinel}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      DUCKDB_PATH: /app/data/warehouse/warehouse.duckdb
+      SQL_DIR: /app/pipelines/sql
+      RUNBOOKS_DIR: /app/data/runbooks
+    ports:
+      - "8000:8000"
+    volumes:
+      - sentinel_warehouse:/app/data/warehouse
+    mem_limit: 768m
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    container_name: sentinel-cockpit
+    restart: unless-stopped
+    profiles: ["app"]
+    depends_on:
+      api:
+        condition: service_started
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sentinel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your .env file}
+      POSTGRES_DB: ${POSTGRES_DB:-sentinel}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      DUCKDB_PATH: /app/data/warehouse/warehouse.duckdb
+      SQL_DIR: /app/pipelines/sql
+      RUNBOOKS_DIR: /app/data/runbooks
+      SENTINEL_API_URL: http://api:8000
+    command:
+      [
+        "streamlit",
+        "run",
+        "src/sentinel/ui/app.py",
+        "--server.address",
+        "0.0.0.0",
+        "--server.port",
+        "8501",
+        "--server.headless",
+        "true",
+        "--server.enableCORS",
+        "false",
+        "--server.enableXsrfProtection",
+        "false",
+      ]
+    ports:
+      - "8501:8501"
+    volumes:
+      - sentinel_warehouse:/app/data/warehouse
+    mem_limit: 512m
+
 volumes:
   pg_data:
   mlflow_artifacts:
+  sentinel_warehouse:

@@ -40,3 +40,4 @@ class IncidentGraphState(TypedDict, total=False):
     applied_status: str
     executive_dossier: str
     total_tokens: int
+    latency_ms: int

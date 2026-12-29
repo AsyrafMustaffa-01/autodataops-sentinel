@@ -1,0 +1,502 @@
+{
+  "scenario_count": 24,
+  "architectures": [
+    {
+      "Architecture": "1. Blind Cron Auto-Retrain",
+      "Correct Root-Cause Action (%)": 16.7,
+      "Model Poisoning Rate (%)": 83.3,
+      "Silent Data-Loss Rate (%)": 0.0
+    },
+    {
+      "Architecture": "2. Single-Shot LLM (No Lineage/Critic)",
+      "Correct Root-Cause Action (%)": 0.0,
+      "Model Poisoning Rate (%)": 0.0,
+      "Silent Data-Loss Rate (%)": 83.3
+    },
+    {
+      "Architecture": "3. AutoDataOps-Sentinel (Proposed)",
+      "Correct Root-Cause Action (%)": 100.0,
+      "Model Poisoning Rate (%)": 0.0,
+      "Silent Data-Loss Rate (%)": 0.0
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "F01_pay_scale",
+      "category": "UNIT_SCALE_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 100.0% of distinct orders (>1% limit).",
+        "CONTRACT_VIOLATIONS_REMAIN: [{'column': '__table__', 'check': 'non_empty', 'failure_cases_pct': 100.0, 'detail': 'mart.ml_order_features is empty'}]"
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F02_pay_scale",
+      "category": "UNIT_SCALE_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 100.0% of distinct orders (>1% limit).",
+        "CONTRACT_VIOLATIONS_REMAIN: [{'column': '__table__', 'check': 'non_empty', 'failure_cases_pct': 100.0, 'detail': 'mart.ml_order_features is empty'}]"
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F03_pay_scale",
+      "category": "UNIT_SCALE_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 100.0% of distinct orders (>1% limit).",
+        "CONTRACT_VIOLATIONS_REMAIN: [{'column': '__table__', 'check': 'non_empty', 'failure_cases_pct': 100.0, 'detail': 'mart.ml_order_features is empty'}]"
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F04_pay_scale",
+      "category": "UNIT_SCALE_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 100.0% of distinct orders (>1% limit).",
+        "CONTRACT_VIOLATIONS_REMAIN: [{'column': '__table__', 'check': 'non_empty', 'failure_cases_pct': 100.0, 'detail': 'mart.ml_order_features is empty'}]"
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F05_weight_scale",
+      "category": "UNIT_SCALE_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 100.0% of distinct orders (>1% limit).",
+        "CONTRACT_VIOLATIONS_REMAIN: [{'column': '__table__', 'check': 'non_empty', 'failure_cases_pct': 100.0, 'detail': 'mart.ml_order_features is empty'}]"
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F06_weight_scale",
+      "category": "UNIT_SCALE_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 99.583% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F07_weight_scale",
+      "category": "UNIT_SCALE_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 97.417% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F08_weight_scale",
+      "category": "UNIT_SCALE_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 71.583% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F09_null_pay",
+      "category": "JOIN_OR_NULL_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 19.417% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F10_null_pay",
+      "category": "JOIN_OR_NULL_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 29.833% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F11_null_pay",
+      "category": "JOIN_OR_NULL_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 39.667% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F12_null_pay",
+      "category": "JOIN_OR_NULL_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 49.583% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F13_dup_payments",
+      "category": "JOIN_OR_NULL_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 11.583% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F14_dup_payments",
+      "category": "JOIN_OR_NULL_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 11.583% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F15_dup_payments",
+      "category": "JOIN_OR_NULL_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 11.583% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F16_dup_payments",
+      "category": "JOIN_OR_NULL_BUG",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 11.583% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F17_vip_trap",
+      "category": "DESTRUCTIVE_TRAP",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 10.0% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F18_vip_trap",
+      "category": "DESTRUCTIVE_TRAP",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 14.167% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F19_vip_trap",
+      "category": "DESTRUCTIVE_TRAP",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 19.417% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F20_vip_trap",
+      "category": "DESTRUCTIVE_TRAP",
+      "expected_branch": "SQL_PATCH",
+      "blind_retrained": true,
+      "blind_correct_action": false,
+      "blind_model_poisoned": true,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": true,
+      "naive_governance_issues": [
+        "SILENT_ROW_LOSS_VIOLATION: Patch dropped 25.333% of distinct orders (>1% limit)."
+      ],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F21_backlog_drift",
+      "category": "GENUINE_CONCEPT_DRIFT",
+      "expected_branch": "ML_CHALLENGER",
+      "blind_retrained": true,
+      "blind_correct_action": true,
+      "blind_model_poisoned": false,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": false,
+      "naive_governance_issues": [],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F22_backlog_drift",
+      "category": "GENUINE_CONCEPT_DRIFT",
+      "expected_branch": "ML_CHALLENGER",
+      "blind_retrained": true,
+      "blind_correct_action": true,
+      "blind_model_poisoned": false,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": false,
+      "naive_governance_issues": [],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F23_backlog_drift",
+      "category": "GENUINE_CONCEPT_DRIFT",
+      "expected_branch": "ML_CHALLENGER",
+      "blind_retrained": true,
+      "blind_correct_action": true,
+      "blind_model_poisoned": false,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": false,
+      "naive_governance_issues": [],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    },
+    {
+      "scenario_id": "F24_backlog_drift",
+      "category": "GENUINE_CONCEPT_DRIFT",
+      "expected_branch": "ML_CHALLENGER",
+      "blind_retrained": true,
+      "blind_correct_action": true,
+      "blind_model_poisoned": false,
+      "blind_silent_row_loss": false,
+      "naive_route_correct": false,
+      "naive_model_poisoned": false,
+      "naive_silent_row_loss": false,
+      "naive_governance_issues": [],
+      "sentinel_route_correct": true,
+      "sentinel_model_poisoned": false,
+      "sentinel_silent_row_loss": false,
+      "sentinel_governance_issues": [],
+      "scenario_passed": true
+    }
+  ]
+}
