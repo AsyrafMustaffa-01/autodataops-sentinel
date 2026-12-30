@@ -14,6 +14,11 @@
 
 ---
 
+## Architecture
+
+<img width="462" height="796" alt="image" src="https://github.com/user-attachments/assets/ec225c93-0efa-4e46-a873-4b240a8b4731" />
+
+
 ## Quickstart (Milestone 1 Foundation)
 
 ```powershell
